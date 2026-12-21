@@ -121,13 +121,13 @@ def print_results(sched: LOCOScheduler, scenario: str):
     for aid in sorted(sched.agents):
         agent = sched.agents[aid]
         served = len(agent.completed_tasks)
-        wait = sched.mean_wait_time(aid)
-        print(f"{aid:<20} {served:>8} {wait:>10.1f} {agent.agent_type:<12}")
+        wait = f"{sched.mean_wait_time(aid):.1f}" if served else "n/a"
+        print(f"{aid:<20} {served:>8} {wait:>10} {agent.agent_type:<12}")
 
     # Fairness
-    waits = [sched.mean_wait_time(aid) for aid in sched.agents]
-    fairness = jains_fairness(waits)
-    print(f"\nJain's fairness index: {fairness:.3f}")
+    counts = [len(agent.completed_tasks) for agent in sched.agents.values()]
+    fairness = jains_fairness(counts)
+    print(f"\nJain's completion fairness: {fairness:.3f}")
 
     # Starvation check
     starved = [aid for aid, a in sched.agents.items() if not a.completed_tasks]

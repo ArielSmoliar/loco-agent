@@ -1,9 +1,6 @@
 """Scenario 2 — Fairness under sustained load.
 
-10 agents at different arrival rates for 500 ticks. Demonstrates:
-- alpha=0: near-perfect fairness (Jain's >= 0.98)
-- alpha>=0.75: starvation (some agents get zero service)
-- alpha=1: wait-time inversion (high-load agents wait longer)
+Compare completion counts and waits conditional on service over 500 ticks.
 
 Run: python examples/fairness.py
 """
@@ -45,29 +42,26 @@ def run_fairness(alpha: float, seed: int = 42):
     return mean_waits, completions
 
 
-def main():
+def main() -> None:
     print(f"Fairness: {N_AGENTS} agents, {N_TICKS} ticks")
     print("High-load (agents 0-4): lambda=0.4 tasks/tick")
     print("Low-load  (agents 5-9): lambda=0.1 tasks/tick\n")
 
     for alpha in [0.0, 0.25, 0.5, 0.75, 1.0]:
         mean_waits, completions = run_fairness(alpha)
-        fairness = jains_fairness(list(mean_waits.values()))
+        fairness = jains_fairness(list(completions.values()))
         min_comp = min(completions.values())
         starved = sum(1 for c in completions.values() if c == 0)
 
-        avg_high = np.mean([mean_waits[f"agent-{i}"] for i in range(5)])
-        avg_low = np.mean([mean_waits[f"agent-{i}"] for i in range(5, 10)])
+        def group_wait(indices: range) -> str:
+            ids = [f"agent-{i}" for i in indices]
+            served = [mean_waits[key] for key in ids if completions[key]]
+            return f"{np.mean(served):.1f}" if served else "n/a"
 
-        print(f"alpha={alpha:.2f} | Jain's={fairness:.3f} | "
+        print(f"alpha={alpha:.2f} | Jain(completions)={fairness:.3f} | "
               f"min_completions={min_comp} | starved={starved} | "
-              f"wait high={avg_high:.1f} low={avg_low:.1f}")
-
-    print("\nKey findings:")
-    print("  - alpha=0: Dmax-only scheduling gives near-perfect equity")
-    print("  - alpha>=0.75: low-load agents starve (Dmax term suppressed)")
-    print("  - alpha=1: high-load agents paradoxically wait LONGER")
-    print("  - Recommended: alpha=0.25 (optimize_for='balanced')")
+              f"mean wait by served agent high={group_wait(range(5))} "
+              f"low={group_wait(range(5, 10))}")
 
 
 if __name__ == "__main__":
