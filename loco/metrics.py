@@ -10,18 +10,17 @@ if TYPE_CHECKING:
 
 
 def jains_fairness(values: list[float]) -> float:
-    """Jain's fairness index. Returns 1.0 when all values are equal.
+    """Jain's index over nonnegative values, including zeros.
 
-    Filters out zero/negative values before computing.
-    Returns 1.0 if no positive values remain.
+    Empty and all-zero samples return 1.0 by convention. Report zero
+    completions separately so this sentinel cannot hide lack of service.
     """
-    positive = [v for v in values if v > 0]
-    if not positive:
+    sample = [v for v in values if v >= 0]
+    scale = max(sample, default=0.0)
+    if not scale:
         return 1.0
-    n = len(positive)
-    total = sum(positive)
-    sum_sq = sum(v * v for v in positive)
-    return (total * total) / (n * sum_sq)
+    scaled = [v / scale for v in sample]
+    return sum(scaled) ** 2 / (len(scaled) * sum(v * v for v in scaled))
 
 
 class SchedulerMetrics:

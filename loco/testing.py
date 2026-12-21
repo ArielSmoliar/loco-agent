@@ -134,9 +134,5 @@ class SyncTestScheduler:
         return self._scheduler.mean_wait_time(agent_id)
 
     def jains_fairness(self) -> float:
-        """Jain's fairness index on mean wait times across all agents."""
-        waits = [
-            self.mean_wait_time(aid)
-            for aid in self.agents
-        ]
-        return jains_fairness(waits)
+        """Completion fairness over the recorded tasks of all registered agents."""
+        return jains_fairness([len(agent.completed_tasks) for agent in self.agents.values()])

@@ -2,6 +2,16 @@
 
 All notable changes to LOCO-Agent are documented in this file.
 
+## Unreleased
+
+- `jains_fairness` now includes zero values. To reproduce the old positive-only
+  index, filter the inputs explicitly. Empty and all-zero inputs still return 1.
+- `SyncTestScheduler.jains_fairness()`, the sandbox and the fairness example
+  now report fairness of completion counts. Previously they compared mean waits.
+  The example excludes unserved agents from group wait averages.
+- [Benchmark metrics](docs/metric_contract.md) define a single observation window
+  and keep each agent's outcomes alongside the summary.
+
 ## v0.4.1 -- 2026-11-17
 
 Concurrency and lifecycle correctness fixes. Before upgrading, custom policies

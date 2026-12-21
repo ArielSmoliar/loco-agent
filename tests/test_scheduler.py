@@ -163,8 +163,9 @@ def test_jains_fairness_empty():
     assert jains_fairness([]) == 1.0
 
 
-def test_jains_fairness_filters_zeros():
-    assert jains_fairness([0.0, 5.0, 5.0]) == 1.0
+def test_jains_fairness_includes_zeros():
+    assert jains_fairness([0.0, 5.0, 5.0]) == pytest.approx(2 / 3)
+    assert jains_fairness([0.0, 0.0]) == 1.0
 
 
 def test_alpha_validation():
